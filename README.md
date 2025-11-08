@@ -1,0 +1,12 @@
+## run this 
+pip install torch transformers scikit-learn pandas emoji tqdm
+
+
+## then 
+python bert_sentiment.py
+
+##
+from transformers import BertForSequenceClassification
+model = BertForSequenceClassification.from_pretrained("bert_sentiment_model")
+
+
