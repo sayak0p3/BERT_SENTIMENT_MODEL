@@ -10,3 +10,9 @@ from transformers import BertForSequenceClassification
 model = BertForSequenceClassification.from_pretrained("bert_sentiment_model")
 
 
+##Database
+https://www.kaggle.com/datasets/kazanova/sentiment140
+
+
+
+
