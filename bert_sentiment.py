@@ -2,13 +2,15 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from transformers import BertTokenizer, BertForSequenceClassification, AdamW, get_linear_schedule_with_warmup
-from sklearn.metrics import accuracy_score, f1_score, classification_report
+from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 import pandas as pd
 import re
 import emoji
 from tqdm import tqdm
 import os
+import seaborn as sns
+import matplotlib.pyplot as plt
 
 
 # 🔹 STEP 1: Clean Social Media Text
@@ -50,7 +52,6 @@ class SentimentDataset(Dataset):
             'labels': torch.tensor(self.labels[idx], dtype=torch.long)
         }
 
-
 # 🔹 STEP 3: Training Function
 
 def train_fn(model, dataloader, optimizer, scheduler, device):
@@ -70,7 +71,7 @@ def train_fn(model, dataloader, optimizer, scheduler, device):
     return total_loss / len(dataloader)
 
 
-# 🔹 STEP 4: Evaluation Function
+# 🔹 STEP 4: Evaluation Function (Added Confusion Matrix)
 
 def eval_fn(model, dataloader, device):
     model.eval()
@@ -84,9 +85,24 @@ def eval_fn(model, dataloader, device):
             logits = outputs.logits
             preds.extend(torch.argmax(logits, dim=1).cpu().numpy())
             true_labels.extend(labels.cpu().numpy())
+
     acc = accuracy_score(true_labels, preds)
     f1 = f1_score(true_labels, preds)
     print("\nClassification Report:\n", classification_report(true_labels, preds))
+
+    # ✅ Confusion Matrix Section
+    cm = confusion_matrix(true_labels, preds)
+    print("\nConfusion Matrix:\n", cm)
+
+    plt.figure(figsize=(5, 4))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+                xticklabels=['Negative', 'Positive'],
+                yticklabels=['Negative', 'Positive'])
+    plt.xlabel('Predicted')
+    plt.ylabel('True')
+    plt.title('Confusion Matrix')
+    plt.show()
+
     return acc, f1
 
 
@@ -128,7 +144,7 @@ def main():
     # Split into train & validation
     train_df, val_df = train_test_split(df, test_size=0.2, random_state=42)
 
-
+-
     # Load BERT Tokenizer and Prepare Datasets
 
     tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
@@ -185,3 +201,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
